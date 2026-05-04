@@ -1,0 +1,33 @@
+<Window x:Class="LibraryManagementSystem.WPF.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:auth="clr-namespace:LibraryManagementSystem.WPF.Views.Auth"
+        xmlns:user="clr-namespace:LibraryManagementSystem.WPF.Views.User"
+        xmlns:admin="clr-namespace:LibraryManagementSystem.WPF.Views.Admin"
+        xmlns:vmAuth="clr-namespace:LibraryManagementSystem.WPF.ViewModels.Auth"
+        xmlns:vmUser="clr-namespace:LibraryManagementSystem.WPF.ViewModels.User"
+        xmlns:vmAdmin="clr-namespace:LibraryManagementSystem.WPF.ViewModels.Admin"
+        Title="Kütüphane Yönetim Sistemi" Height="700" Width="1100"
+        WindowStartupLocation="CenterScreen" MinHeight="600" MinWidth="900">
+    <Window.Resources>
+        <DataTemplate DataType="{x:Type vmAuth:RoleSelectionViewModel}">
+            <auth:RoleSelectionView/>
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type vmAuth:UserLoginViewModel}">
+            <auth:UserLoginView/>
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type vmAuth:RegisterViewModel}">
+            <auth:RegisterView/>
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type vmAuth:AdminLoginViewModel}">
+            <auth:AdminLoginView/>
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type vmUser:UserDashboardViewModel}">
+            <user:UserDashboardView/>
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type vmAdmin:AdminDashboardViewModel}">
+            <admin:AdminDashboardView/>
+        </DataTemplate>
+    </Window.Resources>
+    <ContentControl Content="{Binding CurrentViewModel}"/>
+</Window>

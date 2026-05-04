@@ -1,0 +1,100 @@
+<UserControl x:Class="LibraryManagementSystem.WPF.Views.Auth.RoleSelectionView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="3*"/>
+            <ColumnDefinition Width="2*"/>
+        </Grid.ColumnDefinitions>
+
+        <!-- Left panel — dark gradient hero -->
+        <Border Grid.Column="0">
+            <Border.Background>
+                <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                    <GradientStop Color="{StaticResource GradientStartColor}" Offset="0"/>
+                    <GradientStop Color="{StaticResource GradientEndColor}" Offset="1"/>
+                </LinearGradientBrush>
+            </Border.Background>
+            <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Margin="60,0">
+                <TextBlock FontFamily="Segoe MDL2 Assets" FontSize="72" Text="&#xE736;"
+                           Foreground="#3B82F6" HorizontalAlignment="Center" Margin="0,0,0,32"/>
+                <TextBlock Style="{StaticResource HeroTitle}"
+                           Text="Kütüphane&#x0a;Yönetim Sistemi"
+                           HorizontalAlignment="Center" TextAlignment="Center" Margin="0,0,0,20"/>
+                <TextBlock Style="{StaticResource HeroSubtitle}"
+                           Text="Kitap kiralama, iade ve envanter yönetimini tek platformda kolayca gerçekleştirin."
+                           HorizontalAlignment="Center" TextAlignment="Center"/>
+
+                <ItemsControl Margin="0,48,0,0">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <StackPanel Orientation="Vertical" HorizontalAlignment="Center"/>
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <StackPanel Orientation="Horizontal" Margin="0,0,0,12">
+                        <TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE73E;" FontSize="14"
+                                   Foreground="#34D399" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                        <TextBlock Text="25+ Gerçek kitap koleksiyonu" Foreground="#94A3B8" FontSize="14" FontFamily="Segoe UI"/>
+                    </StackPanel>
+                    <StackPanel Orientation="Horizontal" Margin="0,0,0,12">
+                        <TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE73E;" FontSize="14"
+                                   Foreground="#34D399" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                        <TextBlock Text="Otomatik gecikme ücreti hesaplama" Foreground="#94A3B8" FontSize="14" FontFamily="Segoe UI"/>
+                    </StackPanel>
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE73E;" FontSize="14"
+                                   Foreground="#34D399" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                        <TextBlock Text="Kullanıcı ve yönetici rolleri" Foreground="#94A3B8" FontSize="14" FontFamily="Segoe UI"/>
+                    </StackPanel>
+                </ItemsControl>
+            </StackPanel>
+        </Border>
+
+        <!-- Right panel — white, role cards -->
+        <Border Grid.Column="1" Background="White">
+            <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Width="320">
+                <TextBlock Style="{StaticResource H2}" Text="Giriş Türü Seçin"
+                           HorizontalAlignment="Center" Margin="0,0,0,8"/>
+                <TextBlock Style="{StaticResource MutedText}" Text="Devam etmek için hesap türünüzü seçin."
+                           HorizontalAlignment="Center" TextAlignment="Center" Margin="0,0,0,40"/>
+
+                <!-- User card button -->
+                <Button Style="{StaticResource RoleCardButton}"
+                        Command="{Binding SelectUserCommand}"
+                        HorizontalContentAlignment="Stretch"
+                        Margin="0,0,0,16">
+                    <StackPanel HorizontalAlignment="Center">
+                        <Border Background="{StaticResource PrimaryLightBrush}" CornerRadius="50"
+                                Width="64" Height="64" HorizontalAlignment="Center" Margin="0,0,0,16">
+                            <TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE77B;" FontSize="28"
+                                       Foreground="{StaticResource PrimaryBrush}"
+                                       HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <TextBlock Style="{StaticResource H3}" Text="Kullanıcı Girişi"
+                                   HorizontalAlignment="Center" Margin="0,0,0,6"/>
+                        <TextBlock Style="{StaticResource MutedText}" Text="Kitap kirala ve kiralamalarını takip et"
+                                   HorizontalAlignment="Center" TextAlignment="Center"/>
+                    </StackPanel>
+                </Button>
+
+                <!-- Admin card button -->
+                <Button Style="{StaticResource RoleCardButton}"
+                        Command="{Binding SelectAdminCommand}"
+                        HorizontalContentAlignment="Stretch">
+                    <StackPanel HorizontalAlignment="Center">
+                        <Border Background="#FFF7ED" CornerRadius="50"
+                                Width="64" Height="64" HorizontalAlignment="Center" Margin="0,0,0,16">
+                            <TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE8D7;" FontSize="28"
+                                       Foreground="{StaticResource WarningBrush}"
+                                       HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <TextBlock Style="{StaticResource H3}" Text="Yönetici Girişi"
+                                   HorizontalAlignment="Center" Margin="0,0,0,6"/>
+                        <TextBlock Style="{StaticResource MutedText}" Text="Kiralamalar, iade ve envanter yönetimi"
+                                   HorizontalAlignment="Center" TextAlignment="Center"/>
+                    </StackPanel>
+                </Button>
+            </StackPanel>
+        </Border>
+    </Grid>
+</UserControl>

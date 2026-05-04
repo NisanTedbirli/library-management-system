@@ -1,0 +1,32 @@
+## .NET / WPF
+bin/
+obj/
+*.user
+*.suo
+.vs/
+_ReSharper*/
+*.resharper
+*.DotSettings.user
+
+## EF Core
+*.db
+*.db-shm
+*.db-wal
+
+## Publish output
+releases/
+backups/
+
+## Logs
+logs/
+
+## NuGet
+packages/
+*.nupkg
+project.lock.json
+project.assets.json
+
+## OS
+.DS_Store
+Thumbs.db
+desktop.ini

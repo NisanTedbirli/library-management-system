@@ -1,0 +1,675 @@
+<UserControl x:Class="LibraryManagementSystem.WPF.Views.User.UserDashboardView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:conv="clr-namespace:LibraryManagementSystem.WPF.Converters"
+             Loaded="UserControl_Loaded">
+    <UserControl.Resources>
+        <conv:StringToVisibilityConverter x:Key="StringToVisibility"/>
+        <conv:EqualityToVisibilityConverter x:Key="EqToVisibility"/>
+        <conv:InverseBoolConverter x:Key="InverseBool"/>
+
+        <Style x:Key="TrimCell" TargetType="TextBlock">
+            <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+        </Style>
+
+        <!-- Rental status badge template -->
+        <DataTemplate x:Key="StatusBadgeTemplate">
+            <Border CornerRadius="12" Padding="8,3" HorizontalAlignment="Left" VerticalAlignment="Center">
+                <Border.Style>
+                    <Style TargetType="Border">
+                        <Setter Property="Background" Value="{StaticResource SuccessLightBrush}"/>
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding Status}" Value="ReturnRequested">
+                                <Setter Property="Background" Value="{StaticResource WarningLightBrush}"/>
+                            </DataTrigger>
+                            <DataTrigger Binding="{Binding Status}" Value="Overdue">
+                                <Setter Property="Background" Value="{StaticResource DangerLightBrush}"/>
+                            </DataTrigger>
+                            <DataTrigger Binding="{Binding Status}" Value="Returned">
+                                <Setter Property="Background" Value="{StaticResource ContentBgBrush}"/>
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </Border.Style>
+                <TextBlock Text="{Binding StatusLabel}" FontFamily="Segoe UI"
+                           FontSize="11" FontWeight="SemiBold">
+                    <TextBlock.Style>
+                        <Style TargetType="TextBlock">
+                            <Setter Property="Foreground" Value="{StaticResource SuccessBrush}"/>
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding Status}" Value="ReturnRequested">
+                                    <Setter Property="Foreground" Value="{StaticResource WarningBrush}"/>
+                                </DataTrigger>
+                                <DataTrigger Binding="{Binding Status}" Value="Overdue">
+                                    <Setter Property="Foreground" Value="{StaticResource DangerBrush}"/>
+                                </DataTrigger>
+                                <DataTrigger Binding="{Binding Status}" Value="Returned">
+                                    <Setter Property="Foreground" Value="{StaticResource TextSecondaryBrush}"/>
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </TextBlock.Style>
+                </TextBlock>
+            </Border>
+        </DataTemplate>
+    </UserControl.Resources>
+
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="220"/>
+            <ColumnDefinition Width="*"/>
+        </Grid.ColumnDefinitions>
+
+        <!-- ═══════════════ SIDEBAR ═══════════════ -->
+        <Border Grid.Column="0" Background="{StaticResource SidebarBgBrush}">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+
+                <!-- Logo -->
+                <Border Grid.Row="0" Padding="20,24,20,20"
+                        BorderBrush="#1E293B" BorderThickness="0,0,0,1">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE736;" FontSize="22"
+                                   Foreground="{StaticResource PrimaryBrush}" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                        <TextBlock Text="Kütüphane" FontFamily="Segoe UI" FontSize="16"
+                                   FontWeight="SemiBold" Foreground="White" VerticalAlignment="Center"/>
+                    </StackPanel>
+                </Border>
+
+                <!-- Nav items -->
+                <StackPanel Grid.Row="1" Margin="0,16,0,0">
+
+                    <!-- Tüm Kitaplar -->
+                    <Button Command="{Binding SwitchToBooksCommand}">
+                        <Button.Style>
+                            <Style TargetType="Button" BasedOn="{StaticResource SidebarNavButton}">
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding ActiveTab}" Value="Books">
+                                        <Setter Property="Background" Value="{StaticResource SidebarActiveBrush}"/>
+                                        <Setter Property="Foreground" Value="White"/>
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Button.Style>
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE736;" FontSize="16"
+                                       VerticalAlignment="Center" Margin="0,0,10,0"
+                                       Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"/>
+                            <TextBlock Text="Tüm Kitaplar" FontFamily="Segoe UI" FontSize="14"
+                                       VerticalAlignment="Center"
+                                       Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"/>
+                        </StackPanel>
+                    </Button>
+
+                    <!-- Kiralamalarım + badge -->
+                    <Button Command="{Binding SwitchToPasswordCommand}">
+                        <Button.Style>
+                            <Style TargetType="Button" BasedOn="{StaticResource SidebarNavButton}">
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding ActiveTab}" Value="Password">
+                                        <Setter Property="Background" Value="{StaticResource SidebarActiveBrush}"/>
+                                        <Setter Property="Foreground" Value="White"/>
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Button.Style>
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE72E;" FontSize="16"
+                                       VerticalAlignment="Center" Margin="0,0,10,0"
+                                       Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"/>
+                            <TextBlock Text="Şifre Değiştir" FontFamily="Segoe UI" FontSize="14"
+                                       VerticalAlignment="Center"
+                                       Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"/>
+                        </StackPanel>
+                    </Button>
+
+                    <Button Command="{Binding SwitchToRentalsCommand}">
+                        <Button.Style>
+                            <Style TargetType="Button" BasedOn="{StaticResource SidebarNavButton}">
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding ActiveTab}" Value="Rentals">
+                                        <Setter Property="Background" Value="{StaticResource SidebarActiveBrush}"/>
+                                        <Setter Property="Foreground" Value="White"/>
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Button.Style>
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Grid.Column="0" FontFamily="Segoe MDL2 Assets" Text="&#xE7EF;" FontSize="16"
+                                       VerticalAlignment="Center" Margin="0,0,10,0"
+                                       Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"/>
+                            <TextBlock Grid.Column="1" Text="Kiralamalarım" FontFamily="Segoe UI" FontSize="14"
+                                       VerticalAlignment="Center"
+                                       Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"/>
+                            <!-- Active rental count badge -->
+                            <Border Grid.Column="2" Background="{StaticResource DangerBrush}" CornerRadius="10"
+                                    Padding="6,1" Margin="6,0,0,0" VerticalAlignment="Center">
+                                <Border.Style>
+                                    <Style TargetType="Border">
+                                        <Setter Property="Visibility" Value="Collapsed"/>
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding HasActiveRentals}" Value="True">
+                                                <Setter Property="Visibility" Value="Visible"/>
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </Border.Style>
+                                <TextBlock Text="{Binding ActiveRentalCount}" FontFamily="Segoe UI"
+                                           FontSize="10" FontWeight="Bold" Foreground="White"/>
+                            </Border>
+                        </Grid>
+                    </Button>
+                </StackPanel>
+
+                <!-- User info + logout -->
+                <Border Grid.Row="2" Padding="16,16,16,20"
+                        BorderBrush="#1E293B" BorderThickness="0,1,0,0">
+                    <StackPanel>
+                        <StackPanel Orientation="Horizontal" Margin="0,0,0,12">
+                            <Border Background="{StaticResource SidebarActiveBrush}" CornerRadius="50"
+                                    Width="36" Height="36" Margin="0,0,10,0">
+                                <TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE77B;" FontSize="16"
+                                           Foreground="White" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            </Border>
+                            <StackPanel VerticalAlignment="Center" MaxWidth="130">
+                                <TextBlock Text="{Binding MemberFullName}" FontFamily="Segoe UI"
+                                           FontSize="13" FontWeight="SemiBold" Foreground="White"
+                                           TextTrimming="CharacterEllipsis"/>
+                                <TextBlock Text="Üye" FontFamily="Segoe UI" FontSize="11" Foreground="#64748B"/>
+                            </StackPanel>
+                        </StackPanel>
+                        <Button Command="{Binding LogoutCommand}" Style="{StaticResource SidebarNavButton}" Margin="0">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xF3B1;" FontSize="15"
+                                           Foreground="{StaticResource DangerBrush}"
+                                           VerticalAlignment="Center" Margin="0,0,8,0"/>
+                                <TextBlock Text="Çıkış Yap" FontFamily="Segoe UI" FontSize="13"
+                                           Foreground="{StaticResource DangerBrush}" VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </Button>
+                    </StackPanel>
+                </Border>
+            </Grid>
+        </Border>
+
+        <!-- ═══════════════ CONTENT AREA ═══════════════ -->
+        <Grid Grid.Column="1" Background="{StaticResource ContentBgBrush}">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="56"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+            </Grid.RowDefinitions>
+
+            <!-- Header bar -->
+            <Border Grid.Row="0" Background="White"
+                    BorderBrush="{StaticResource BorderBrush}" BorderThickness="0,0,0,1"
+                    Padding="24,0">
+                <Grid>
+                    <TextBlock VerticalAlignment="Center">
+                        <TextBlock.Style>
+                            <Style TargetType="TextBlock" BasedOn="{StaticResource H3}">
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding ActiveTab}" Value="Books">
+                                        <Setter Property="Text" Value="Kitap Ara ve Kirala"/>
+                                    </DataTrigger>
+                                    <DataTrigger Binding="{Binding ActiveTab}" Value="Rentals">
+                                        <Setter Property="Text" Value="Kiralamalarım"/>
+                                    </DataTrigger>
+                                    <DataTrigger Binding="{Binding ActiveTab}" Value="Password">
+                                        <Setter Property="Text" Value="Şifre Değiştir"/>
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </TextBlock.Style>
+                    </TextBlock>
+
+                    <!-- Stat chips — ayrı border, EqToVisibility ile göster/gizle -->
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                        <Border Background="{StaticResource ContentBgBrush}" CornerRadius="20"
+                                Padding="12,5" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1"
+                                Visibility="{Binding ActiveTab, Converter={StaticResource EqToVisibility}, ConverterParameter=Books}">
+                            <TextBlock Text="{Binding AvailableBooksCount, StringFormat='{}{0} kitap listeleniyor'}"
+                                       FontFamily="Segoe UI" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}"/>
+                        </Border>
+                        <Border Background="{StaticResource ContentBgBrush}" CornerRadius="20"
+                                Padding="12,5" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1"
+                                Visibility="{Binding ActiveTab, Converter={StaticResource EqToVisibility}, ConverterParameter=Rentals}">
+                            <TextBlock Text="{Binding ActiveRentalCount, StringFormat='{}{0} aktif kiralama'}"
+                                       FontFamily="Segoe UI" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}"/>
+                        </Border>
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <!-- Borç uyarı bandı (Row 1, Auto) -->
+            <Border Grid.Row="1" Margin="24,12,24,0" CornerRadius="8"
+                    Background="{StaticResource DangerLightBrush}"
+                    BorderBrush="{StaticResource DangerBrush}" BorderThickness="1"
+                    Padding="14,10">
+                <Border.Style>
+                    <Style TargetType="Border">
+                        <Setter Property="Visibility" Value="Collapsed"/>
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding HasDebt}" Value="True">
+                                <Setter Property="Visibility" Value="Visible"/>
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </Border.Style>
+                <StackPanel Orientation="Horizontal">
+                    <TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE7BA;" FontSize="15"
+                               Foreground="{StaticResource DangerBrush}"
+                               VerticalAlignment="Center" Margin="0,0,10,0"/>
+                    <TextBlock FontFamily="Segoe UI" FontSize="13" VerticalAlignment="Center">
+                        <Run Text="Ödenmemiş gecikme ücretiniz: " Foreground="{StaticResource DangerBrush}"/>
+                        <Run Text="{Binding OutstandingDebt, StringFormat='{}{0:F2} TRY'}"
+                             FontWeight="SemiBold" Foreground="{StaticResource DangerBrush}"/>
+                        <Run Text=" — Yeni kiralama 50 TRY üzerinde engellenebilir."
+                             Foreground="{StaticResource TextSecondaryBrush}"/>
+                    </TextBlock>
+                </StackPanel>
+            </Border>
+
+            <!-- ══════ TAB: Books ══════ -->
+            <Grid Grid.Row="2" Margin="24"
+                  Visibility="{Binding ActiveTab, Converter={StaticResource EqToVisibility}, ConverterParameter=Books}">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+
+                <!-- Search bar + category filter -->
+                <Grid Margin="0,0,0,16">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="12"/>
+                        <ColumnDefinition Width="180"/>
+                    </Grid.ColumnDefinitions>
+
+                    <!-- Search textbox -->
+                    <Grid Grid.Column="0">
+                        <TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE721;" FontSize="15"
+                                   Foreground="{StaticResource TextMutedBrush}"
+                                   VerticalAlignment="Center" Margin="14,0,0,0"
+                                   Panel.ZIndex="1" IsHitTestVisible="False"/>
+                        <TextBox Text="{Binding SearchQuery, UpdateSourceTrigger=PropertyChanged}"
+                                 Style="{StaticResource SearchTextBox}"/>
+                    </Grid>
+
+                    <!-- Category filter -->
+                    <ComboBox Grid.Column="2"
+                              Style="{StaticResource BaseComboBox}"
+                              ItemsSource="{Binding Categories}"
+                              SelectedItem="{Binding SelectedCategory}"/>
+                </Grid>
+
+                <!-- Books DataGrid / empty state -->
+                <Border Grid.Row="1" Background="White" CornerRadius="10"
+                        BorderBrush="{StaticResource BorderBrush}" BorderThickness="1"
+                        Effect="{StaticResource CardShadow}">
+                    <Grid>
+                        <!-- DataGrid — always rendered, empty state overlays when count==0 -->
+                        <DataGrid ItemsSource="{Binding AvailableBooks}"
+                                  SelectedItem="{Binding SelectedBook}"
+                                  Style="{StaticResource ModernDataGrid}"
+                                  BorderThickness="0">
+                            <DataGrid.Columns>
+                                <DataGridTextColumn Header="KİTAP ADI" Binding="{Binding Title}"
+                                                    Width="*" MinWidth="160" ElementStyle="{StaticResource TrimCell}"/>
+                                <DataGridTextColumn Header="YAZAR" Binding="{Binding AuthorFullName}"
+                                                    Width="150" ElementStyle="{StaticResource TrimCell}"/>
+                                <DataGridTextColumn Header="KATEGORİ" Binding="{Binding CategoryName}"
+                                                    Width="120" ElementStyle="{StaticResource TrimCell}"/>
+                                <DataGridTextColumn Header="SAYFA" Binding="{Binding PageCount}" Width="65"/>
+                                <DataGridTextColumn Header="GÜN" Binding="{Binding RentalDays}" Width="55"/>
+                                <DataGridTextColumn Header="MÜSAİT" Binding="{Binding AvailableCopies}" Width="70"/>
+                            </DataGrid.Columns>
+                        </DataGrid>
+
+                        <!-- Empty search state -->
+                        <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Margin="0,40">
+                            <StackPanel.Style>
+                                <Style TargetType="StackPanel">
+                                    <Setter Property="Visibility" Value="Collapsed"/>
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding AvailableBooksCount}" Value="0">
+                                            <Setter Property="Visibility" Value="Visible"/>
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </StackPanel.Style>
+                            <TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE721;" FontSize="48"
+                                       Foreground="{StaticResource BorderBrush}"
+                                       HorizontalAlignment="Center" Margin="0,0,0,16"/>
+                            <TextBlock Style="{StaticResource H3}" Text="Sonuç bulunamadı"
+                                       HorizontalAlignment="Center" Margin="0,0,0,6"
+                                       Foreground="{StaticResource TextSecondaryBrush}"/>
+                            <TextBlock Style="{StaticResource MutedText}" HorizontalAlignment="Center"
+                                       Text="Farklı bir arama terimi deneyin."/>
+                        </StackPanel>
+                    </Grid>
+                </Border>
+
+                <!-- Detail + Rent panel -->
+                <Border Grid.Row="2" Background="White" CornerRadius="10"
+                        BorderBrush="{StaticResource BorderBrush}" BorderThickness="1"
+                        Padding="0" Margin="0,12,0,0" Effect="{StaticResource CardShadow}">
+                    <Grid>
+                        <!-- Accent bar -->
+                        <Border Width="4" HorizontalAlignment="Left" CornerRadius="10,0,0,10"
+                                Background="{StaticResource PrimaryBrush}"
+                                Visibility="{Binding SelectedBook.Title, Converter={StaticResource StringToVisibility}}"/>
+
+                        <Grid Margin="20,14">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+
+                            <!-- Empty state -->
+                            <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center"
+                                        Visibility="{Binding SelectedBook.Title, Converter={StaticResource StringToVisibility}, ConverterParameter=Invert}">
+                                <TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE736;" FontSize="18"
+                                           Foreground="{StaticResource TextMutedBrush}"
+                                           VerticalAlignment="Center" Margin="0,0,10,0"/>
+                                <StackPanel VerticalAlignment="Center">
+                                    <TextBlock Style="{StaticResource ErrorText}" Text="{Binding ErrorMessage}"
+                                               Visibility="{Binding ErrorMessage, Converter={StaticResource StringToVisibility}}"/>
+                                    <TextBlock Style="{StaticResource SuccessText}" Text="{Binding SuccessMessage}"
+                                               Visibility="{Binding SuccessMessage, Converter={StaticResource StringToVisibility}}"/>
+                                    <TextBlock Style="{StaticResource MutedText}" VerticalAlignment="Center"
+                                               Text="Kiralamak istediğiniz kitabı listeden seçin."/>
+                                </StackPanel>
+                            </StackPanel>
+
+                            <!-- Book detail -->
+                            <Grid Grid.Column="0" VerticalAlignment="Center"
+                                  Visibility="{Binding SelectedBook.Title, Converter={StaticResource StringToVisibility}}">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+
+                                <Border Grid.Column="0" Background="{StaticResource PrimaryLightBrush}"
+                                        CornerRadius="10" Width="48" Height="48" Margin="0,0,14,0">
+                                    <TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE736;" FontSize="22"
+                                               Foreground="{StaticResource PrimaryBrush}"
+                                               HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                </Border>
+
+                                <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                    <TextBlock Text="{Binding SelectedBook.Title}"
+                                               FontFamily="Segoe UI" FontSize="14" FontWeight="SemiBold"
+                                               Foreground="{StaticResource TextPrimaryBrush}"
+                                               TextTrimming="CharacterEllipsis" Margin="0,0,0,4"/>
+                                    <TextBlock FontFamily="Segoe UI" FontSize="12"
+                                               Foreground="{StaticResource TextSecondaryBrush}"
+                                               TextTrimming="CharacterEllipsis" Margin="0,0,0,2">
+                                        <Run Text="{Binding SelectedBook.AuthorFullName}"/>
+                                        <Run Foreground="{StaticResource TextMutedBrush}" Text=" · "/>
+                                        <Run Text="{Binding SelectedBook.CategoryName}"/>
+                                        <Run Foreground="{StaticResource TextMutedBrush}" Text=" · "/>
+                                        <Run Text="{Binding SelectedBook.PageCount}"/>
+                                        <Run Text=" sayfa"/>
+                                        <Run Foreground="{StaticResource TextMutedBrush}" Text=" · "/>
+                                        <Run Text="{Binding SelectedBook.RentalDays}"/>
+                                        <Run Text=" gün kiralama"/>
+                                    </TextBlock>
+                                    <TextBlock FontFamily="Segoe UI" FontSize="11"
+                                               Foreground="{StaticResource TextMutedBrush}"
+                                               TextTrimming="CharacterEllipsis">
+                                        <Run Text="{Binding SelectedBook.Publisher}"/>
+                                        <Run Text="{Binding SelectedBook.PublishYear, StringFormat=', {0}'}"/>
+                                        <Run Text="{Binding SelectedBook.ShelfPosition, StringFormat=' · Raf: {0}'}"/>
+                                    </TextBlock>
+                                    <TextBlock Style="{StaticResource ErrorText}" Text="{Binding ErrorMessage}"
+                                               Visibility="{Binding ErrorMessage, Converter={StaticResource StringToVisibility}}"
+                                               Margin="0,4,0,0"/>
+                                    <TextBlock Style="{StaticResource SuccessText}" Text="{Binding SuccessMessage}"
+                                               Visibility="{Binding SuccessMessage, Converter={StaticResource StringToVisibility}}"
+                                               Margin="0,4,0,0"/>
+                                </StackPanel>
+                            </Grid>
+
+                            <!-- Rent button -->
+                            <Button Grid.Column="1" Style="{StaticResource SuccessButton}"
+                                    Command="{Binding RentCommand}"
+                                    IsEnabled="{Binding IsBusy, Converter={StaticResource InverseBool}}"
+                                    Margin="16,0,0,0">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE8FB;" FontSize="15"
+                                               VerticalAlignment="Center" Margin="0,0,8,0" Foreground="White"/>
+                                    <TextBlock Text="Kirala" FontFamily="Segoe UI"
+                                               FontSize="14" FontWeight="SemiBold" Foreground="White"/>
+                                </StackPanel>
+                            </Button>
+                        </Grid>
+                    </Grid>
+                </Border>
+            </Grid>
+
+            <!-- ══════ TAB: Password ══════ -->
+            <ScrollViewer Grid.Row="2" Margin="24"
+                          Visibility="{Binding ActiveTab, Converter={StaticResource EqToVisibility}, ConverterParameter=Password}"
+                          VerticalScrollBarVisibility="Auto">
+                <Border Background="White" CornerRadius="10"
+                        BorderBrush="{StaticResource BorderBrush}" BorderThickness="1"
+                        Padding="32" Effect="{StaticResource CardShadow}" MaxWidth="480">
+                    <StackPanel>
+                        <StackPanel Orientation="Horizontal" Margin="0,0,0,24">
+                            <Border Background="{StaticResource PrimaryLightBrush}" CornerRadius="10"
+                                    Width="44" Height="44" Margin="0,0,14,0">
+                                <TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE72E;" FontSize="20"
+                                           Foreground="{StaticResource PrimaryBrush}"
+                                           HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            </Border>
+                            <StackPanel VerticalAlignment="Center">
+                                <TextBlock Style="{StaticResource H2}" Text="Şifre Değiştir" Margin="0"/>
+                                <TextBlock Style="{StaticResource MutedText}" Text="Hesap güvenliğiniz için güçlü bir şifre seçin."/>
+                            </StackPanel>
+                        </StackPanel>
+
+                        <TextBlock Style="{StaticResource LabelText}" Text="MEVCUT ŞİFRE" Margin="0,0,0,6"/>
+                        <PasswordBox x:Name="CurrentPasswordBox" PasswordChanged="CurrentPasswordBox_Changed" Margin="0,0,0,16"/>
+
+                        <TextBlock Style="{StaticResource LabelText}" Text="YENİ ŞİFRE" Margin="0,0,0,6"/>
+                        <PasswordBox x:Name="NewPasswordBox" PasswordChanged="NewPasswordBox_Changed" Margin="0,0,0,16"/>
+
+                        <TextBlock Style="{StaticResource LabelText}" Text="YENİ ŞİFRE TEKRAR" Margin="0,0,0,6"/>
+                        <PasswordBox x:Name="NewPasswordConfirmBox" PasswordChanged="NewPasswordConfirmBox_Changed" Margin="0,0,0,20"/>
+
+                        <Border Background="{StaticResource DangerLightBrush}" CornerRadius="6" Padding="12,10" Margin="0,0,0,12"
+                                Visibility="{Binding PasswordError, Converter={StaticResource StringToVisibility}}">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE7BA;" FontSize="14"
+                                           Foreground="{StaticResource DangerBrush}" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                                <TextBlock Text="{Binding PasswordError}" Style="{StaticResource ErrorText}" VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </Border>
+                        <Border Background="{StaticResource SuccessLightBrush}" CornerRadius="6" Padding="12,10" Margin="0,0,0,12"
+                                Visibility="{Binding PasswordSuccess, Converter={StaticResource StringToVisibility}}">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE73E;" FontSize="14"
+                                           Foreground="{StaticResource SuccessBrush}" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                                <TextBlock Text="{Binding PasswordSuccess}" Style="{StaticResource SuccessText}" VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </Border>
+
+                        <Button Command="{Binding ChangePasswordCommand}" Style="{StaticResource PrimaryButton}"
+                                IsEnabled="{Binding IsBusy, Converter={StaticResource InverseBool}}"
+                                HorizontalAlignment="Left" Padding="24,10">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE72E;" FontSize="14"
+                                           Foreground="White" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                                <TextBlock Text="Şifreyi Güncelle" FontFamily="Segoe UI"
+                                           FontSize="14" FontWeight="SemiBold" Foreground="White"/>
+                            </StackPanel>
+                        </Button>
+                    </StackPanel>
+                </Border>
+            </ScrollViewer>
+
+            <!-- ══════ TAB: Rentals ══════ -->
+            <Grid Grid.Row="2" Margin="24"
+                  Visibility="{Binding ActiveTab, Converter={StaticResource EqToVisibility}, ConverterParameter=Rentals}">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="*"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+
+                <Border Background="White" CornerRadius="10"
+                        BorderBrush="{StaticResource BorderBrush}" BorderThickness="1"
+                        Effect="{StaticResource CardShadow}">
+                    <Grid>
+                        <!-- Rentals DataGrid — empty state overlays when count==0 -->
+                        <DataGrid ItemsSource="{Binding MyRentals}"
+                                  SelectedItem="{Binding SelectedRental}"
+                                  Style="{StaticResource ModernDataGrid}"
+                                  BorderThickness="0">
+                            <DataGrid.Columns>
+                                <DataGridTextColumn Header="KİTAP" Binding="{Binding BookTitle}"
+                                                    Width="*" MinWidth="180" ElementStyle="{StaticResource TrimCell}"/>
+                                <DataGridTextColumn Header="KİRALAMA" Binding="{Binding RentalDate, StringFormat='dd.MM.yyyy'}" Width="110"/>
+                                <DataGridTextColumn Header="SON TARİH" Binding="{Binding DueDate, StringFormat='dd.MM.yyyy'}" Width="110"/>
+                                <DataGridTextColumn Header="KALAN GÜN" Binding="{Binding DaysRemaining}" Width="100"/>
+                                <DataGridTemplateColumn Header="DURUM" Width="140"
+                                                        CellTemplate="{StaticResource StatusBadgeTemplate}"/>
+                            </DataGrid.Columns>
+                            <DataGrid.RowStyle>
+                                <Style TargetType="DataGridRow" BasedOn="{StaticResource DataGridRowStyle}">
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding IsOverdue}" Value="True">
+                                            <Setter Property="Background" Value="#FFF9F0"/>
+                                        </DataTrigger>
+                                        <DataTrigger Binding="{Binding Status}" Value="ReturnRequested">
+                                            <Setter Property="Background" Value="#FFFBEB"/>
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </DataGrid.RowStyle>
+                        </DataGrid>
+
+                        <!-- Empty rentals state -->
+                        <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Margin="0,40">
+                            <StackPanel.Style>
+                                <Style TargetType="StackPanel">
+                                    <Setter Property="Visibility" Value="Collapsed"/>
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding ActiveRentalCount}" Value="0">
+                                            <Setter Property="Visibility" Value="Visible"/>
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </StackPanel.Style>
+                            <TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE7EF;" FontSize="48"
+                                       Foreground="{StaticResource BorderBrush}"
+                                       HorizontalAlignment="Center" Margin="0,0,0,16"/>
+                            <TextBlock Style="{StaticResource H3}" Text="Aktif kiralama yok"
+                                       HorizontalAlignment="Center" Margin="0,0,0,6"
+                                       Foreground="{StaticResource TextSecondaryBrush}"/>
+                            <TextBlock Style="{StaticResource MutedText}" HorizontalAlignment="Center"
+                                       Text="Kitaplar sekmesinden kitap kiralayabilirsiniz."/>
+                        </StackPanel>
+                    </Grid>
+                </Border>
+
+                <!-- Return action panel -->
+                <Border Grid.Row="1" Background="White" CornerRadius="10"
+                        BorderBrush="{StaticResource BorderBrush}" BorderThickness="1"
+                        Padding="0" Margin="0,12,0,0" Effect="{StaticResource CardShadow}">
+                    <Grid>
+                        <!-- Accent bar for overdue -->
+                        <Border Width="4" HorizontalAlignment="Left" CornerRadius="10,0,0,10">
+                            <Border.Style>
+                                <Style TargetType="Border">
+                                    <Setter Property="Background" Value="{StaticResource WarningBrush}"/>
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding SelectedRental.IsOverdue}" Value="True">
+                                            <Setter Property="Background" Value="{StaticResource DangerBrush}"/>
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Border.Style>
+                        </Border>
+
+                        <Grid Margin="20,14">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+
+                            <StackPanel Grid.Column="0" VerticalAlignment="Center">
+                                <!-- No selection -->
+                                <TextBlock Style="{StaticResource MutedText}"
+                                           Text="İade etmek istediğiniz kiralama kaydını listeden seçin."
+                                           Visibility="{Binding SelectedRental.BookTitle, Converter={StaticResource StringToVisibility}, ConverterParameter=Invert}"/>
+
+                                <!-- Rental selected -->
+                                <StackPanel Visibility="{Binding SelectedRental.BookTitle, Converter={StaticResource StringToVisibility}}">
+                                    <TextBlock FontFamily="Segoe UI" FontSize="14" FontWeight="SemiBold"
+                                               Foreground="{StaticResource TextPrimaryBrush}"
+                                               Text="{Binding SelectedRental.BookTitle}"
+                                               TextTrimming="CharacterEllipsis" Margin="0,0,0,3"/>
+                                    <!-- Overdue warning -->
+                                    <TextBlock FontFamily="Segoe UI" FontSize="12"
+                                               Foreground="{StaticResource DangerBrush}">
+                                        <TextBlock.Style>
+                                            <Style TargetType="TextBlock">
+                                                <Setter Property="Visibility" Value="Collapsed"/>
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding SelectedRental.IsOverdue}" Value="True">
+                                                        <Setter Property="Visibility" Value="Visible"/>
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </TextBlock.Style>
+                                        <Run FontFamily="Segoe MDL2 Assets" Text="&#xE7BA;"/>
+                                        <Run Text=" "/>
+                                        <Run Text="{Binding SelectedRental.OverdueDays, StringFormat='{}{0} gün gecikmiş'}"/>
+                                        <Run Text=" · "/>
+                                        <Run Text="{Binding SelectedRental.OverdueDays, StringFormat='{}{0:F2} TRY tahmini ücret'}"/>
+                                    </TextBlock>
+                                    <TextBlock FontFamily="Segoe UI" FontSize="12"
+                                               Foreground="{StaticResource TextSecondaryBrush}">
+                                        <Run Text="Son tarih: "/>
+                                        <Run Text="{Binding SelectedRental.DueDate, StringFormat='dd.MM.yyyy'}"/>
+                                    </TextBlock>
+                                </StackPanel>
+
+                                <TextBlock Style="{StaticResource SuccessText}" Text="{Binding SuccessMessage}"
+                                           Visibility="{Binding SuccessMessage, Converter={StaticResource StringToVisibility}}"
+                                           Margin="0,4,0,0"/>
+                                <TextBlock Style="{StaticResource ErrorText}" Text="{Binding ErrorMessage}"
+                                           Visibility="{Binding ErrorMessage, Converter={StaticResource StringToVisibility}}"
+                                           Margin="0,4,0,0"/>
+                            </StackPanel>
+
+                            <Button Grid.Column="1" Style="{StaticResource WarningButton}"
+                                    Command="{Binding RequestReturnCommand}"
+                                    IsEnabled="{Binding IsBusy, Converter={StaticResource InverseBool}}"
+                                    Margin="16,0,0,0">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE7C4;" FontSize="15"
+                                               VerticalAlignment="Center" Margin="0,0,8,0" Foreground="White"/>
+                                    <TextBlock Text="İade Talep Et" FontFamily="Segoe UI"
+                                               FontSize="14" FontWeight="SemiBold" Foreground="White"/>
+                                </StackPanel>
+                            </Button>
+                        </Grid>
+                    </Grid>
+                </Border>
+            </Grid>
+        </Grid>
+    </Grid>
+</UserControl>

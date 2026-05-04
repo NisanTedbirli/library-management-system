@@ -1,0 +1,48 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(dotnet:*)",
+      "Bash(dotnet build:*)",
+      "Bash(dotnet run:*)",
+      "Bash(dotnet ef:*)",
+      "Bash(dotnet test:*)",
+      "Bash(dotnet add package:*)",
+      "Bash(dotnet new:*)",
+      "Bash(git status:*)",
+      "Bash(git diff:*)",
+      "Bash(git log:*)",
+      "Bash(git add:*)",
+      "Bash(git commit:*)",
+      "Bash(sqllocaldb:*)"
+    ],
+    "deny": [
+      "Bash(git push --force:*)"
+    ]
+  },
+  "agentSettings": {
+    "leaderAgent": {
+      "model": "claude-opus-4-7",
+      "maxTokens": 8192,
+      "temperature": 0.2,
+      "description": "Proje lideri: görev dağıtımı, kod review, entegrasyon kontrolü"
+    },
+    "databaseAgent": {
+      "model": "claude-sonnet-4-6",
+      "maxTokens": 8192,
+      "temperature": 0.1,
+      "description": "Veritabanı uzmanı: Entity'ler, DbContext, EF Migrations, Repository pattern"
+    },
+    "uiAgent": {
+      "model": "claude-opus-4-7",
+      "maxTokens": 8192,
+      "temperature": 0.2,
+      "description": "UI uzmanı: WPF Views, ViewModels (MVVM), NavigationService"
+    },
+    "businessLogicAgent": {
+      "model": "claude-sonnet-4-6",
+      "maxTokens": 8192,
+      "temperature": 0.1,
+      "description": "İş mantığı uzmanı: Servisler, kiralama kuralları, gecikme ücreti hesaplama"
+    }
+  }
+}
